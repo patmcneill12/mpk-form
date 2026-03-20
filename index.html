@@ -133,7 +133,7 @@
   /* User info grid */
   .user-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr 160px;
+    grid-template-columns: 1fr 160px;
     gap: 16px;
   }
 
@@ -472,12 +472,8 @@
       <div class="card-label">Your Information</div>
       <div class="user-grid">
         <div class="field-group">
-          <label for="user-name">Your Name <span class="req">*</span></label>
-          <input type="text" id="user-name" placeholder="Jane Smith" autocomplete="name" required>
-        </div>
-        <div class="field-group">
-          <label for="company">Company <span class="req">*</span></label>
-          <input type="text" id="company" placeholder="Acme Corp" autocomplete="organization" required>
+          <label for="email">Email Address <span class="req">*</span></label>
+          <input type="email" id="email" placeholder="yourname@company.com" autocomplete="email" required>
         </div>
         <div class="field-group">
           <label for="extension">Extension</label>
@@ -645,8 +641,7 @@ document.getElementById('add-row-btn').addEventListener('click', () => {
 
 // ─── Collect form data ───────────────────────────────────────────────────────
 function collectData() {
-  const userName  = document.getElementById('user-name').value.trim();
-  const company   = document.getElementById('company').value.trim();
+  const email     = document.getElementById('email').value.trim();
   const extension = document.getElementById('extension').value.trim();
   const notes     = document.getElementById('notes').value.trim();
 
@@ -660,12 +655,11 @@ function collectData() {
     }
   });
 
-  return { userName, company, extension, keys, notes };
+  return { email, extension, keys, notes };
 }
 
 function validate(data) {
-  if (!data.userName) return 'Please enter your name.';
-  if (!data.company)  return 'Please enter your company name.';
+  if (!data.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return 'Please enter a valid email address.';
   if (data.keys.length === 0) return 'Please fill in at least one MPK key.';
   for (const k of data.keys) {
     if ((k.name || k.number) && !k.type) return `MPK ${k.key}: please select a Type.`;
@@ -696,13 +690,12 @@ document.getElementById('submit-btn').addEventListener('click', async () => {
   ).join('\n');
 
   const payload = {
-    subject: `Phone Key Programming – ${data.userName} (${data.company}) Ext. ${data.extension}`,
-    userName: data.userName,
-    company:  data.company,
+    subject: `Phone Key Programming – ${data.email} Ext. ${data.extension}`,
+    email: data.email,
     extension: data.extension,
     keys: data.keys,
     notes: data.notes,
-    ticketBody: `Phone Key Programming Request\n\nSubmitted by: ${data.userName}\nCompany: ${data.company}\nExtension: ${data.extension}\n\nMPK Mappings:\n${'─'.repeat(54)}\n${keyLines}\n${'─'.repeat(54)}`
+    ticketBody: `Phone Key Programming Request\n\nSubmitted by: ${data.email}\nExtension: ${data.extension}\n\nMPK Mappings:\n${'─'.repeat(54)}\n${keyLines}\n${'─'.repeat(54)}`
   };
 
   try {
